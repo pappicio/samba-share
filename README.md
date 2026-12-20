@@ -1,38 +1,96 @@
-# samba-share (ksmbd)
+# \# samba-share (ksmbd)
 
-Version 2.x of the Samba Share OpenCreator plugin for the **Flashforge Creator 5 Pro**: an SMB file share served by
-**ksmbd**, the SMB server that runs inside the Linux kernel, in place of Samba (Entware).
+# 
 
-| | RAM (RSS) |
-|---|---|
-| Samba (smbd + notifyd + cleanupd + nmbd) | about 58 MB |
-| ksmbd (2 × ksmbd.mountd, the rest is kernel threads) | about 5.5 MB |
+# Samba Share OpenCreator plugin for the \*\*Flashforge Creator 5 Pro\*\*: an SMB file share of `/usr/data`.
 
-## What you get
+# 
 
-- `\\<printer IP>\printer_data` → `/usr/data`, read/write, **guest** (no user or password), files written as root, the same share the Samba plugin gave.
-- SMB 2.1 / 3.x. SMB1 and NetBIOS are off, so open it **by IP** (the name is not announced).
+# \*\*Since 2.0 it is native\*\*: the share is served by \*\*ksmbd\*\*, the SMB server built into the Creator's
 
-## Install
+# Linux kernel, instead of Entware Samba. It uses \*\*about one tenth of the RAM\*\* and is \*\*much faster\*\*.
 
-1. Updating from 1.x stops the old Entware Samba by itself (both want port 445).
-2. Install or update `samba-share` from the OpenCreator plugin catalog or from this repo.
-3. From Windows: `\\192.168.x.x\printer_data`.
+# Updating from 1.x stops the old Samba by itself.
 
-## Configuration
+# 
 
-`/usr/data/opencreator/samba_share_data/ksmbd.conf` (created on first start, never overwritten by updates).
-Restart the plugin after editing. Users (optional):
-`LD_LIBRARY_PATH=<plugin>/lib <plugin>/bin/ksmbd.adduser -P /usr/data/opencreator/samba_share_data/ksmbdpwd.db -a NAME`
+# | | RAM (RSS) |
 
-Guest access to Windows needs `guest ok = yes` in `[global]` (for `IPC$`) and
-encryption/signing disabled. Both are already set in the default file.
+# |---|---|
 
-## What's inside
+# | 1.x: Entware Samba (smbd + notifyd + cleanupd + nmbd) | about 58 MB |
 
-- `modules/`: `ksmbd.ko` (backport from namjaejeon/ksmbd, patched for 5.10 without IPv6) plus `md4`, `md5`, `sha512_generic`, `nls_utf8`, all built for `5.10.186+`.
-- `bin/ksmbd.tools`: ksmbd-tools (multi-call, `ksmbd.mountd` etc. are symlinks made at start).
-- `lib/`: glib, libnl, pcre from the SDK Buildroot.
-- `build/build.sh` + `build/collect.sh`: full rebuild on the SDK VM.
+# | 2.x: ksmbd (2 × ksmbd.mountd, the rest is kernel threads) | about 4 MB |
 
-Uninstall stops the server and unloads `ksmbd`; the config folder is kept.
+# 
+
+# \## Why it is faster
+
+# 
+
+# Samba is a userspace daemon: every read and write passes from the kernel to smbd and back.
+
+# ksmbd handles SMB inside the kernel, next to the filesystem and the network stack, so file data
+
+# skips that round trip. On the Creator's small MIPS CPU this is clearly noticeable when copying
+
+# G-code, timelapses and backups.
+
+# 
+
+# \## What you get
+
+# 
+
+# \- `\\\\<printer IP>\\printer\_data` → `/usr/data`, read/write, \*\*guest\*\* (no user or password), files written as root, the same share as 1.x.
+
+# \- SMB 2.1 / 3.x. SMB1 and NetBIOS are off, so open it \*\*by IP\*\* (the name is not announced).
+
+# 
+
+# \## Install
+
+# 
+
+# 1\. Install or update `samba-share` from the OpenCreator plugin catalog or from this repo.
+
+# 2\. Updating from 1.x stops the old Entware Samba by itself (both want port 445).
+
+# 3\. From Windows: `\\\\192.168.x.x\\printer\_data`.
+
+# 
+
+# \## Configuration
+
+# 
+
+# `/usr/data/opencreator/samba\_share\_data/ksmbd.conf` (created on first start, never overwritten by updates).
+
+# Restart the plugin after editing. Users (optional):
+
+# `LD\_LIBRARY\_PATH=<plugin>/lib <plugin>/bin/ksmbd.adduser -P /usr/data/opencreator/samba\_share\_data/ksmbdpwd.db -a NAME`
+
+# 
+
+# Guest access from Windows needs `guest ok = yes` in `\[global]` (for `IPC$`) and
+
+# encryption/signing disabled. Both are already set in the default file.
+
+# 
+
+# \## What's inside
+
+# 
+
+# \- `modules/`: `ksmbd.ko` (backport from namjaejeon/ksmbd, patched for 5.10 without IPv6) plus `md4`, `md5`, `sha512\_generic`, `nls\_utf8`, all built for `5.10.186+`.
+
+# \- `bin/ksmbd.tools`: ksmbd-tools (multi-call, `ksmbd.mountd` etc. are symlinks made at start).
+
+# \- `lib/`: glib, libnl, pcre from the SDK Buildroot.
+
+# \- `build/build.sh` + `build/collect.sh`: full rebuild on the SDK VM.
+
+# 
+
+# Uninstall stops the server and unloads `ksmbd`; the config folder is kept.
+
