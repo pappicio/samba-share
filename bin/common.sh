@@ -17,6 +17,21 @@ oc_modules() {
     done
 }
 
+SMB_INIT="/opt/etc/init.d/S91smb"
+SMB_OFF="/opt/etc/init.d/_S91smb.disabled-by-samba-share"
+
+oc_disable_entware_samba() {
+    if [ -f "$SMB_INIT" ]; then
+        echo "[Samba Share] Disabling the Entware Samba boot script (replaced by ksmbd)."
+        "$SMB_INIT" stop >/dev/null 2>&1 || true
+        mv "$SMB_INIT" "$SMB_OFF"
+    fi
+    if pidof smbd nmbd >/dev/null 2>&1; then
+        echo "[Samba Share] Stopping the old Entware Samba (smbd/nmbd)."
+        killall smbd nmbd 2>/dev/null || true
+    fi
+}
+
 oc_setup() {
     [ -d /usr/data/opencreator ] || { echo "[Samba Share] ERROR: this plugin is for the Creator 5"; exit 1; }
     KREL="$(uname -r)"
@@ -35,10 +50,7 @@ oc_setup() {
     [ -f "$DATA_DIR/ksmbd.conf" ] || cp "$PLUGIN_DIR/etc/ksmbd.conf.default" "$DATA_DIR/ksmbd.conf"
     [ -f "$DATA_DIR/ksmbdpwd.db" ] || : > "$DATA_DIR/ksmbdpwd.db"
     chmod 600 "$DATA_DIR/ksmbdpwd.db"
-    # 1.x ran Entware Samba: stop it, ksmbd needs port 445
-    if pidof smbd nmbd >/dev/null 2>&1; then
-        echo "[Samba Share] Stopping the old Entware Samba (1.x), replaced by ksmbd."
-        killall smbd nmbd 2>/dev/null || true
-    fi
+    # 1.x ran Entware Samba: stop it and keep Entware from starting it at boot (ksmbd needs port 445)
+    oc_disable_entware_samba
     echo "[Samba Share] Share: \\\\<printer IP>\\printer_data (guest). Config: $DATA_DIR/ksmbd.conf"
 }

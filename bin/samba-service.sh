@@ -9,9 +9,8 @@ mkdir -p "$DATA_DIR"
 [ -f "$DATA_DIR/ksmbd.conf" ] || cp "$PLUGIN_DIR/etc/ksmbd.conf.default" "$DATA_DIR/ksmbd.conf"
 [ -f "$DATA_DIR/ksmbdpwd.db" ] || : > "$DATA_DIR/ksmbdpwd.db"
 
-if pidof smbd >/dev/null 2>&1; then
-    echo "[Samba Share] Old Entware Samba still running, stopping it." >&2
-    killall smbd nmbd 2>/dev/null || true; sleep 2
+if pidof smbd nmbd >/dev/null 2>&1 || [ -f "$SMB_INIT" ]; then
+    oc_disable_entware_samba >&2; sleep 2
 fi
 oc_modules || { sleep 60; exit 1; }
 
