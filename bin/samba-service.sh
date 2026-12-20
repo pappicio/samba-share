@@ -1,8 +1,8 @@
 #!/bin/sh
-# OpenCreator ksmbd - loads the modules and runs ksmbd.mountd in the foreground.
+# Samba Share (ksmbd) - loads the modules and runs ksmbd.mountd in the foreground.
 set -u
 PLUGIN_DIR="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
-. "$PLUGIN_DIR/scripts/common.sh"
+. "$PLUGIN_DIR/bin/common.sh"
 
 oc_links
 mkdir -p "$DATA_DIR"
@@ -10,8 +10,8 @@ mkdir -p "$DATA_DIR"
 [ -f "$DATA_DIR/ksmbdpwd.db" ] || : > "$DATA_DIR/ksmbdpwd.db"
 
 if pidof smbd >/dev/null 2>&1; then
-    echo "[OC ksmbd] Samba (smbd) holds port 445: stop or uninstall the Samba plugin." >&2
-    sleep 60; exit 1
+    echo "[Samba Share] Old Entware Samba still running, stopping it." >&2
+    killall smbd nmbd 2>/dev/null || true; sleep 2
 fi
 oc_modules || { sleep 60; exit 1; }
 

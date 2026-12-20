@@ -1,6 +1,6 @@
-# oc-ksmbd
+# samba-share (ksmbd)
 
-OpenCreator plugin for the **Flashforge Creator 5 Pro**: an SMB file share served by
+Version 2.x of the Samba Share OpenCreator plugin for the **Flashforge Creator 5 Pro**: an SMB file share served by
 **ksmbd**, the SMB server that runs inside the Linux kernel, in place of Samba (Entware).
 
 | | RAM (RSS) |
@@ -15,15 +15,15 @@ OpenCreator plugin for the **Flashforge Creator 5 Pro**: an SMB file share serve
 
 ## Install
 
-1. **Uninstall the Samba plugin first** (or at least stop it): both want port 445. The plugin refuses to start while `smbd` runs.
-2. Install `oc-ksmbd` from the OpenCreator plugin catalog or from this repo.
+1. Updating from 1.x stops the old Entware Samba by itself (both want port 445).
+2. Install or update `samba-share` from the OpenCreator plugin catalog or from this repo.
 3. From Windows: `\\192.168.x.x\printer_data`.
 
 ## Configuration
 
-`/usr/data/opencreator/oc_ksmbd_data/ksmbd.conf` (created on first start, never overwritten by updates).
+`/usr/data/opencreator/samba_share_data/ksmbd.conf` (created on first start, never overwritten by updates).
 Restart the plugin after editing. Users (optional):
-`LD_LIBRARY_PATH=<plugin>/lib <plugin>/bin/ksmbd.adduser -P /usr/data/opencreator/oc_ksmbd_data/ksmbdpwd.db -a NAME`
+`LD_LIBRARY_PATH=<plugin>/lib <plugin>/bin/ksmbd.adduser -P /usr/data/opencreator/samba_share_data/ksmbdpwd.db -a NAME`
 
 Guest access to Windows needs `guest ok = yes` in `[global]` (for `IPC$`) and
 encryption/signing disabled. Both are already set in the default file.

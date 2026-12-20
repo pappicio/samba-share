@@ -1,4 +1,4 @@
-; OC ksmbd configuration. Edit /usr/data/opencreator/oc_ksmbd_data/ksmbd.conf
+; Samba Share (ksmbd) configuration. Edit /usr/data/opencreator/samba_share_data/ksmbd.conf
 ; and restart the plugin. Updates never overwrite it.
 [global]
 	workgroup = WORKGROUP

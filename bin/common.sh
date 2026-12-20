@@ -1,0 +1,44 @@
+#!/bin/sh
+# Shared by start/install/update/uninstall
+DATA_DIR="/usr/data/opencreator/samba_share_data"
+MODS="nls_utf8 md4 md5 sha512_generic ksmbd"
+TOOLS="mountd adduser addshare control"
+BIN="$PLUGIN_DIR/bin"
+export LD_LIBRARY_PATH="$PLUGIN_DIR/lib"
+
+oc_links() {
+    for t in $TOOLS; do ln -sf ksmbd.tools "$BIN/ksmbd.$t"; done
+}
+
+oc_modules() {
+    for m in $MODS; do
+        [ -d "/sys/module/$m" ] && continue
+        insmod "$PLUGIN_DIR/modules/$m.ko" || { echo "[Samba Share] ERROR: insmod $m.ko failed"; return 1; }
+    done
+}
+
+oc_setup() {
+    [ -d /usr/data/opencreator ] || { echo "[Samba Share] ERROR: this plugin is for the Creator 5"; exit 1; }
+    KREL="$(uname -r)"
+    [ "$KREL" = "5.10.186+" ] || { echo "[Samba Share] ERROR: modules are built for kernel 5.10.186+, this printer runs $KREL."; exit 1; }
+    for m in $MODS; do
+        [ -f "$PLUGIN_DIR/modules/$m.ko" ] || { echo "[Samba Share] ERROR: missing modules/$m.ko"; exit 1; }
+    done
+    for l in libglib-2.0.so.0 libnl-3.so.200 libnl-genl-3.so.200 libpcre.so.1; do
+        [ -f "$PLUGIN_DIR/lib/$l" ] || { echo "[Samba Share] ERROR: missing lib/$l"; exit 1; }
+    done
+    [ -f "$BIN/ksmbd.tools" ] || { echo "[Samba Share] ERROR: missing bin/ksmbd.tools"; exit 1; }
+    chmod 755 "$BIN/ksmbd.tools" "$PLUGIN_DIR"/bin/*.sh "$PLUGIN_DIR"/lib/* 2>/dev/null || true
+    chmod 644 "$PLUGIN_DIR"/modules/*.ko 2>/dev/null || true
+    oc_links
+    mkdir -p "$DATA_DIR"
+    [ -f "$DATA_DIR/ksmbd.conf" ] || cp "$PLUGIN_DIR/etc/ksmbd.conf.default" "$DATA_DIR/ksmbd.conf"
+    [ -f "$DATA_DIR/ksmbdpwd.db" ] || : > "$DATA_DIR/ksmbdpwd.db"
+    chmod 600 "$DATA_DIR/ksmbdpwd.db"
+    # 1.x ran Entware Samba: stop it, ksmbd needs port 445
+    if pidof smbd nmbd >/dev/null 2>&1; then
+        echo "[Samba Share] Stopping the old Entware Samba (1.x), replaced by ksmbd."
+        killall smbd nmbd 2>/dev/null || true
+    fi
+    echo "[Samba Share] Share: \\\\<printer IP>\\printer_data (guest). Config: $DATA_DIR/ksmbd.conf"
+}
