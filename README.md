@@ -1,4 +1,4 @@
-# samba-share (ksmbd)
+# OpenCreator SoC Plugin - samba-share (ksmbd)
 
 Samba Share OpenCreator plugin for the **Flashforge Creator 5 Pro**: an SMB file share of `/usr/data`.
 
