@@ -1,25 +1,19 @@
 {
-  "id": "samba-share",
-  "name": "Samba Share",
-  "version": "1.0.0",
-  "description": "Installs and runs an SMB share of /usr/data on the Creator 5.",
+  "id": "oc-ksmbd",
+  "name": "OpenCreator ksmbd (SMB share)",
   "author": "pappicio",
+  "version": "0.1.0",
+  "description": "In-kernel SMB server (ksmbd) for the Creator 5: shares /usr/data as \\\\IP\\printer_data, guest access, about 5 MB of RAM instead of about 58 MB for Samba.",
   "startup": [
     {
-      "name": "smbd",
-      "exec": "bin/samba-service.sh",
+      "name": "oc-ksmbd",
+      "exec": "scripts/start.sh",
       "type": "service"
     }
   ],
   "scripts": {
-    "install": "bin/install.sh",
-    "update": "bin/install.sh",
-    "uninstall": "bin/uninstall.sh"
-  },
-  "requires": {
-    "models": [
-      "Creator5",
-      "Creator5Pro"
-    ]
+    "install": "scripts/install.sh",
+    "update": "scripts/update.sh",
+    "uninstall": "scripts/uninstall.sh"
   }
 }

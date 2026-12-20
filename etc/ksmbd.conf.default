@@ -1,0 +1,19 @@
+; OC ksmbd configuration. Edit /usr/data/opencreator/oc_ksmbd_data/ksmbd.conf
+; and restart the plugin. Updates never overwrite it.
+[global]
+	workgroup = WORKGROUP
+	server string = Creator5
+	map to guest = bad user
+	guest ok = yes
+	guest account = nobody
+	server min protocol = SMB2_10
+	smb3 encryption = disabled
+	server signing = disabled
+
+[printer_data]
+	path = /usr/data
+	browseable = yes
+	read only = no
+	guest ok = yes
+	force user = root
+	force group = root

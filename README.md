@@ -1,56 +1,38 @@
-# Samba Share — OpenCreator plugin
+# oc-ksmbd
 
-Plugin autonomo per Creator 5 / Creator 5 Pro in modalità SoC.
-Non richiede Script Runner.
+OpenCreator plugin for the **Flashforge Creator 5 Pro**: an SMB file share served by
+**ksmbd**, the SMB server that runs inside the Linux kernel, in place of Samba (Entware).
 
-## Funzioni
+| | RAM (RSS) |
+|---|---|
+| Samba (smbd + notifyd + cleanupd + nmbd) | about 58 MB |
+| ksmbd (2 × ksmbd.mountd, the rest is kernel threads) | about 5.5 MB |
 
-- Installa `samba4-server` tramite Entware solo se `smbd` non è presente.
-- Attende Entware per un massimo di 120 secondi.
-- Crea `/usr/data/samba/smb.conf` solo se non esiste.
-- Condivide `/usr/data` come `printer_data`, accessibile come guest in lettura/scrittura.
-- Avvia `smbd` come servizio foreground supervisionato da OpenCreator.
-- Non sovrascrive la configurazione durante gli aggiornamenti.
+## What you get
 
-## Installazione
+- `\\<printer IP>\printer_data` → `/usr/data`, read/write, **guest** (no user or password), files written as root, the same share the Samba plugin gave.
+- SMB 2.1 / 3.x. SMB1 and NetBIOS are off, so open it **by IP** (the name is not announced).
 
-```sh
-oc-plugin install https://github.com/pappicio/samba-share.git
-```
+## Install
 
-## Gestione
+1. **Uninstall the Samba plugin first** (or at least stop it): both want port 445. The plugin refuses to start while `smbd` runs.
+2. Install `oc-ksmbd` from the OpenCreator plugin catalog or from this repo.
+3. From Windows: `\\192.168.x.x\printer_data`.
 
-```sh
-oc-plugin status samba-share
-oc-plugin logs samba-share smbd
-oc-plugin restart samba-share smbd
-```
+## Configuration
 
-## Configurazione
+`/usr/data/opencreator/oc_ksmbd_data/ksmbd.conf` (created on first start, never overwritten by updates).
+Restart the plugin after editing. Users (optional):
+`LD_LIBRARY_PATH=<plugin>/lib <plugin>/bin/ksmbd.adduser -P /usr/data/opencreator/oc_ksmbd_data/ksmbdpwd.db -a NAME`
 
-File: `/usr/data/samba/smb.conf`
+Guest access to Windows needs `guest ok = yes` in `[global]` (for `IPC$`) and
+encryption/signing disabled. Both are already set in the default file.
 
-La condivisione predefinita è:
+## What's inside
 
-- Nome: `printer_data`
-- Percorso: `/usr/data`
-- Guest: abilitato
-- Scrittura: abilitata
-- Utente forzato: `root`
+- `modules/`: `ksmbd.ko` (backport from namjaejeon/ksmbd, patched for 5.10 without IPv6) plus `md4`, `md5`, `sha512_generic`, `nls_utf8`, all built for `5.10.186+`.
+- `bin/ksmbd.tools`: ksmbd-tools (multi-call, `ksmbd.mountd` etc. are symlinks made at start).
+- `lib/`: glib, libnl, pcre from the SDK Buildroot.
+- `build/build.sh` + `build/collect.sh`: full rebuild on the SDK VM.
 
-Per modificare la condivisione, intervenire direttamente su `smb.conf`.
-Gli aggiornamenti del plugin non modificano un file già esistente.
-
-## Rimozione
-
-```sh
-oc-plugin remove samba-share
-```
-
-La rimozione arresta Samba, ma lascia installato `samba4-server` e conserva
-`/usr/data/samba/smb.conf`.
-
-## Compatibilità
-
-Creator 5 e Creator 5 Pro. Il servizio viene eseguito sul sistema della
-stampante; non richiede Script Runner.
+Uninstall stops the server and unloads `ksmbd`; the config folder is kept.
