@@ -43,7 +43,6 @@ encryption/signing disabled. Both are already set in the default file.
 
 ## What's inside
 
-
 - `modules/`: `ksmbd.ko` (backport from namjaejeon/ksmbd, patched for 5.10 without IPv6) plus `md4`, `md5`, `sha512_generic`, `nls_utf8`, all built for `5.10.186+`.
 - `bin/ksmbd.tools`: ksmbd-tools (multi-call, `ksmbd.mountd` etc. are symlinks made at start).
 - `lib/`: glib, libnl, pcre from the SDK Buildroot.
