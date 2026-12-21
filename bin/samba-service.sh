@@ -13,6 +13,7 @@ if pidof smbd nmbd >/dev/null 2>&1 || [ -f "$SMB_INIT" ]; then
     oc_disable_entware_samba >&2; sleep 2
 fi
 oc_modules || { sleep 60; exit 1; }
+oc_tune_net
 
 # leftovers from a previous run
 "$BIN/ksmbd.control" -s >/dev/null 2>&1 || true

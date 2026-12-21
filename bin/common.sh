@@ -17,6 +17,29 @@ oc_modules() {
     done
 }
 
+# Buffer di ricezione TCP: ksmbd (nel kernel) usa quelli di sistema, e i valori di
+# fabbrica (rmem_max 176 KB) rallentano moltissimo le scritture dal PC. Samba di
+# Entware se li alzava da solo. Alza solo, non abbassa mai valori gia' piu' grandi.
+oc_raise() { # file valore
+    [ -w "$1" ] || return 0
+    cur=$(cat "$1" 2>/dev/null || echo 0)
+    [ "${cur:-0}" -lt "$2" ] 2>/dev/null && echo "$2" > "$1"
+    return 0
+}
+oc_tune_net() {
+    oc_raise /proc/sys/net/core/rmem_max 4194304
+    oc_raise /proc/sys/net/core/rmem_default 1048576
+    f=/proc/sys/net/ipv4/tcp_rmem
+    if [ -w "$f" ]; then
+        set -- $(cat "$f")
+        mid=$2; max=$3
+        [ "$mid" -lt 262144 ] && mid=262144
+        [ "$max" -lt 4194304 ] && max=4194304
+        echo "$1 $mid $max" > "$f"
+    fi
+    echo "[Samba Share] TCP receive buffers: rmem_max=$(cat /proc/sys/net/core/rmem_max) tcp_rmem=$(cat "$f" 2>/dev/null)"
+}
+
 SMB_INIT="/opt/etc/init.d/S91smb"
 SMB_OFF="/opt/etc/init.d/_S91smb.disabled-by-samba-share"
 

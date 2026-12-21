@@ -49,3 +49,9 @@ encryption/signing disabled. Both are already set in the default file.
 - `build/build.sh` + `build/collect.sh`: full rebuild on the SDK VM.
 
 Uninstall stops the server and unloads `ksmbd`; the config folder is kept.
+
+## 2.0.2: scritture veloci
+
+All'avvio il servizio alza i buffer di ricezione TCP del kernel (`rmem_max` 4 MB, `rmem_default` 1 MB, `tcp_rmem` max 4 MB).
+ksmbd gira nel kernel e usa i valori di sistema: con quelli di fabbrica (176 KB) le scritture dal PC erano lentissime, le letture no.
+I valori vengono solo alzati, mai abbassati.
