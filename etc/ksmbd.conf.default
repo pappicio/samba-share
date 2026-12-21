@@ -11,6 +11,9 @@
 	server signing = disabled
 
 [printer_data]
+	; niente oplock: Moonraker/Klipper aprono gli stessi file e ksmbd
+	; aspettava Windows, salvataggi che si bloccavano a tratti
+	oplocks = no
 	path = /usr/data
 	browseable = yes
 	read only = no

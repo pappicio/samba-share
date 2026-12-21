@@ -55,3 +55,8 @@ Uninstall stops the server and unloads `ksmbd`; the config folder is kept.
 All'avvio il servizio alza i buffer di ricezione TCP del kernel (`rmem_max` 4 MB, `rmem_default` 1 MB, `tcp_rmem` max 4 MB).
 ksmbd gira nel kernel e usa i valori di sistema: con quelli di fabbrica (176 KB) le scritture dal PC erano lentissime, le letture no.
 I valori vengono solo alzati, mai abbassati.
+
+## 2.0.3: niente blocchi in salvataggio
+
+`oplocks = no` nella condivisione di default: Moonraker e Klipper aprono gli stessi file che Windows tiene aperti, e ksmbd restava ad aspettare che Windows rilasciasse il lock (salvataggi fermi per qualche secondo, a tratti).
+Chi ha gia' `samba_share_data/ksmbd.conf` lo aggiunge a mano sotto `[printer_data]`: gli update non toccano quel file.
