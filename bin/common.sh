@@ -10,7 +10,21 @@ oc_links() {
     for t in $TOOLS; do ln -sf ksmbd.tools "$BIN/ksmbd.$t"; done
 }
 
+# ksmbd caricato ma diverso dal .ko del plugin (update): va scaricato e ricaricato
+oc_ksmbd_stale() {
+    [ -d /sys/module/ksmbd ] || return 1
+    have=$(cat /sys/module/ksmbd/srcversion 2>/dev/null)
+    want=$(grep -a -o 'srcversion=[0-9A-F]*' "$PLUGIN_DIR/modules/ksmbd.ko" 2>/dev/null | head -1 | cut -d= -f2)
+    [ -n "$have" ] && [ -n "$want" ] && [ "$have" != "$want" ]
+}
+
 oc_modules() {
+    if oc_ksmbd_stale; then
+        echo "[Samba Share] ksmbd.ko aggiornato: ricarico il modulo"
+        "$BIN/ksmbd.control" -s >/dev/null 2>&1 || true
+        sleep 1
+        rmmod ksmbd 2>/dev/null || echo "[Samba Share] WARNING: rmmod ksmbd fallito, resta il modulo vecchio fino al riavvio"
+    fi
     for m in $MODS; do
         [ -d "/sys/module/$m" ] && continue
         insmod "$PLUGIN_DIR/modules/$m.ko" || { echo "[Samba Share] ERROR: insmod $m.ko failed"; return 1; }
