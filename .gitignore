@@ -1,0 +1,5 @@
+bin/ksmbd.addshare
+bin/ksmbd.adduser
+bin/ksmbd.control
+bin/ksmbd.mountd
+*.orig
