@@ -1,7 +1,7 @@
 {
   "id": "samba-share",
   "name": "Samba Share",
-  "version": "2.0.3",
+  "version": "2.0.4",
   "description": "SMB share of /usr/data on the Creator 5 (\\\\IP\\printer_data, guest). Since 2.0 served by ksmbd, the in-kernel SMB server: about 5 MB of RAM instead of about 58 MB for Samba.",
   "author": "pappicio",
   "startup": [
@@ -11,11 +11,7 @@
       "type": "service"
     }
   ],
-  "scripts": {
-    "install": "bin/install.sh",
-    "update": "bin/install.sh",
-    "uninstall": "bin/uninstall.sh"
-  },
+  "scripts": {"install": "bin/install.sh", "update": "bin/update.sh", "uninstall": "bin/uninstall.sh"},
   "requires": {
     "models": [
       "Creator5",
