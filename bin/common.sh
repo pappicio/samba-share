@@ -80,7 +80,6 @@ oc_setup() {
         [ -f "$PLUGIN_DIR/lib/$l" ] || { echo "[Samba Share] ERROR: missing lib/$l"; exit 1; }
     done
     [ -f "$BIN/ksmbd.tools" ] || { echo "[Samba Share] ERROR: missing bin/ksmbd.tools"; exit 1; }
-    chmod 755 "$BIN/ksmbd.tools" "$PLUGIN_DIR"/bin/*.sh "$PLUGIN_DIR"/lib/* 2>/dev/null || true
     chmod 644 "$PLUGIN_DIR"/modules/*.ko 2>/dev/null || true
     oc_links
     mkdir -p "$DATA_DIR"
