@@ -12,6 +12,7 @@
     }
   ],
   "scripts": {"install": "bin/install.sh", "update": "bin/update.sh", "uninstall": "bin/uninstall.sh"},
+  "install_on": "printer",
   "requires": {
     "models": ["Creator5", "Creator5Pro"],
     "modes": ["soc", "sbc"]
