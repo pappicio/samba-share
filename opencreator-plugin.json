@@ -13,9 +13,7 @@
   ],
   "scripts": {"install": "bin/install.sh", "update": "bin/update.sh", "uninstall": "bin/uninstall.sh"},
   "requires": {
-    "models": [
-      "Creator5",
-      "Creator5Pro"
-    ]
+    "models": ["Creator5", "Creator5Pro"],
+    "modes": ["soc", "sbc"]
   }
 }
