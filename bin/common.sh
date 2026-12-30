@@ -69,6 +69,44 @@ oc_disable_entware_samba() {
     fi
 }
 
+# A printer with 256 MB of memory: it says what this plugin needs, and who installs it decides. There is no version for the
+# SBC, because it shares the files of the printer. $1 = --update: a "yes" already given is not asked again, and a "no"
+# turns the plugin off (oc-plugin has already updated it, and would start it).
+OC_LOW_OK="$DATA_DIR/.low-memory-ok"
+oc_low_memory() {
+    mem="${OC_MEM_MB:-$(awk '/^MemTotal/{print int($2/1024)}' /proc/meminfo 2>/dev/null)}"
+    [ "${mem:-999}" -lt 300 ] || return 0              # the kernel keeps some for itself: 512 MB show as about 470
+    [ "${1:-}" != --update ] || [ ! -f "$OC_LOW_OK" ] || return 0
+    text="[Samba Share] WARNING: this printer has only 256 MB of memory.
+Samba Share always keeps about 3 MB of it, and a little more while files are copied. It runs only on the printer: it cannot
+be moved to an SBC. With 256 MB it is NOT recommended: when memory runs out, a print can fail."
+    # oc-plugin shows the output of the scripts only at the end: the question goes to the terminal
+    if ! ( : < /dev/tty > /dev/tty ) 2>/dev/null; then
+        echo "$text"
+        if [ "${1:-}" = --update ]; then return 0; fi
+        echo "[Samba Share] Not installed: to decide, install it from a terminal (SSH): oc-plugin install samba-share"
+        return 1
+    fi
+    if [ "${1:-}" = --update ]; then q="Keep it on anyway?"; else q="Install it anyway?"; fi
+    printf '\n%s\n%s [y/N]: ' "$text" "$q" > /dev/tty
+    answer=""; read -r answer < /dev/tty || answer=""
+    case "$answer" in
+        y|Y|yes|YES|Yes|s|S|si|SI|Si) mkdir -p "$DATA_DIR"; : > "$OC_LOW_OK"; return 0 ;;
+    esac
+    rm -f "$OC_LOW_OK"
+    if [ "${1:-}" = --update ]; then
+        ocp="$(command -v oc-plugin 2>/dev/null)" || ocp=/usr/data/opencreator/plugin-manager/oc-plugin
+        if sh "$ocp" disable samba-share --no-restart >/dev/null 2>&1 </dev/null; then
+            echo "[Samba Share] Turned off: it no longer runs. On again: oc-plugin enable samba-share. Remove: oc-plugin remove samba-share"
+        else
+            echo "[Samba Share] WARNING: not turned off. By hand: oc-plugin disable samba-share"
+        fi
+    else
+        echo "[Samba Share] Not installed."
+    fi
+    return 1
+}
+
 oc_setup() {
     [ -d /usr/data/opencreator ] || { echo "[Samba Share] ERROR: this plugin is for the Creator 5"; exit 1; }
     KREL="$(uname -r)"

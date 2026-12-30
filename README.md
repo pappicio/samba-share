@@ -12,7 +12,17 @@ Updating from 1.x stops the old Samba by itself.
 | | RAM (RSS) |
 |---|---|
 | 1.x: Entware Samba (smbd + notifyd + cleanupd + nmbd) | about 58 MB |
-| 2.x: ksmbd (2 × ksmbd.mountd, the rest is kernel threads) | about 4 MB |
+| 2.x: ksmbd (2 × ksmbd.mountd, the rest is kernel threads) | about 3 MB |
+
+## Printers with 256 MB of memory
+
+**Not recommended there.** It always keeps about 3 MB of RAM (a little more while files are copied), and it cannot be moved to
+an SBC, because it shares the files of the printer. On such a printer install and update say so and ask, yes or no: you decide.
+
+- **Install**, answer no: nothing is installed. Without a terminal (from the touchscreen, for example) it cannot ask, and it is
+  not installed: use SSH.
+- **Update**, answer no: the plugin is turned off (`oc-plugin enable samba-share` turns it on again). After a yes it does not ask
+  again.
 
 ## Why it is faster
 
