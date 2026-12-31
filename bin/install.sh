@@ -7,7 +7,7 @@ if ! oc_low_memory "${1:-}"; then
     [ "${1:-}" = --update ] && exit 0
     exit 1
 fi
-# Other side (SoC / SBC), mDNS, API Server and Mode Monitor: asks, and installs only what is missing. Never fatal.
+# Other side (SoC / SBC), API Server and Mode Monitor: asks, and installs only what is missing. Never fatal.
 sh "$PLUGIN_DIR/scripts/oc-peer.sh" soc "${1:-}" || true
 oc_setup
 exit 0
