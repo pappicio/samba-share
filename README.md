@@ -2,8 +2,12 @@
 
 Samba Share OpenCreator plugin for the **Flashforge Creator 5 Pro**: an SMB file share of `/usr/data`.
 
-> **Disclaimer:** use this plugin at your own risk. The author takes no responsibility for any damage to the printer,
-> to prints, to property or to people caused by using it.
+> **Disclaimer**
+>
+> This plugin is provided "as is", without warranty of any kind, express or implied. Whoever installs or uses it does so entirely at
+> their own risk and under their own full responsibility. To the maximum extent permitted by law, the author accepts no
+> liability of any kind for any damage, loss or injury, direct or indirect, to the printer, to prints, to property, to data or
+> to people, arising from installing it, using it or not being able to use it. By installing it you accept these terms.
 
 **Since 2.0 it is native**: the share is served by **ksmbd**, the SMB server built into the Creator's
 Linux kernel, instead of Entware Samba. It uses **about one tenth of the RAM** and is **much faster**.
